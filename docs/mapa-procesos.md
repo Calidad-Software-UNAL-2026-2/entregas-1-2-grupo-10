@@ -1,62 +1,70 @@
 # Mapa de Procesos y Modelo de Ciclo de Vida
 
-> Generado con el workflow paralelo: Requisitos se ejecuta primero;
-> luego la rama de Hardware/Firmware (3 procesos) y la rama de
-> Software/Backend (2 procesos) se ejecutan de forma simultánea; al
-> final, Integración y despliegue une ambas ramas a este documento.
-> La definición formal del modelo de ciclo de vida se documenta en
-> la wiki, página `04c-Modelo-Ciclo-Vida`, no en este archivo.
+> Generado con el workflow de flujo único. La definición formal del
+> modelo de ciclo de vida (justificación, orden, relación entre
+> procesos) se documenta en la wiki, página `04c-Modelo-Ciclo-Vida`,
+> no en este archivo.
 
-## Proceso: Requisitos
+## Proceso: 6.4.2 Definición de necesidades y requisitos de los interesados
 
-- **Entradas:** Modelo verbal extendido, necesidades de negocio e interesados
-- **Actividades:** Elicitación, análisis y especificación de requisitos, tanto para el dispositivo (Hardware) como para la plataforma (Software)
-- **Salidas:** Documento de especificación de requisitos
-- **Recursos:** BABOK v3, entrevistas/supuestos del equipo
+- **Entradas:** Enunciado de VetReminder, extensión del modelo verbal (01-Extension-Modelo-Verbal)
+- **Actividades:** Identificar a los actores, definir las necesidades del negocio y las de cada interesado
+- **Salidas:** Actores (02b-Actores), necesidades del negocio (02c-Necesidades-Negocio) y de los interesados (02d-Necesidades-Interesados)
+- **Recursos:** Wiki de GitHub, BABOK v3, docente o monitor para aclarar dudas
 
-## Rama Hardware / Firmware
+## Proceso: 6.4.3 Definición de requisitos del sistema/software
 
-### Proceso: Diseño de hardware y selección de componentes
+- **Entradas:** Necesidades del negocio y de los interesados, requisitos de interfaz (02e-Requisitos-Interfaz)
+- **Actividades:** Redactar los requisitos funcionales como historias de usuario con criterios de aceptación, los no funcionales con métrica y umbral, asociarlos a su módulo y establecer la línea base
+- **Salidas:** Módulos y requisitos como Issues, vista «Registro de Requisitos» del Project
+- **Recursos:** Formularios de Issues (módulo, RF y RNF), GitHub Projects
 
-- **Entradas:** Requisitos funcionales de sensado/actuación; restricciones de consumo energético y costo
-- **Actividades:** Selección de sensores y actuadores, diseño del esquemático y la PCB, definición de la arquitectura eléctrica del dispositivo
-- **Salidas:** Esquemático aprobado, lista de materiales (BOM), prototipo de placa
-- **Recursos:** Software de diseño electrónico (KiCad/Altium), catálogo de componentes, datasheets de fabricantes
+## Proceso: 6.4.4 Definición de la arquitectura
 
-### Proceso: Desarrollo de firmware
+- **Entradas:** Requisitos del incremento, requisitos de interfaz, restricciones tecnológicas (React Native y Firebase)
+- **Actividades:** Definir los componentes (app móvil, portal veterinario, servicios de Firebase, conectores con las clínicas), sus interfaces y cómo se cumplen los RNF de disponibilidad, rendimiento y seguridad
+- **Salidas:** Documento y diagrama de arquitectura
+- **Recursos:** Herramienta de diagramas (draw.io), documentación de Firebase y React Native
 
-- **Entradas:** Esquemático y BOM aprobados (proceso anterior); requisitos funcionales de sensado/actuación
-- **Actividades:** Programación del microcontrolador, implementación de drivers de sensores, integración del protocolo de comunicación (LoRaWAN)
-- **Salidas:** Firmware compilado y versionado; documentación de pines y del protocolo usado
-- **Recursos:** IDE de firmware (Arduino), kit de desarrollo del microcontrolador, especificación del protocolo elegido
+## Proceso: 6.4.5 Definición del diseño
 
-### Proceso: Pruebas de integración hardware
+- **Entradas:** Arquitectura, requisitos del incremento
+- **Actividades:** Diseñar el modelo de datos en Firestore, las pantallas y la navegación, y aplicar las pautas de accesibilidad
+- **Salidas:** Modelo de datos, prototipos de pantallas, especificación de diseño por módulo
+- **Recursos:** Herramienta de prototipado (Figma u otra), pautas WCAG 2.1
 
-- **Entradas:** Prototipo de placa (proceso 1); firmware compilado (proceso 2)
-- **Actividades:** Pruebas de banco (consumo eléctrico, rango de sensado, estabilidad de la comunicación), ajustes de calibración
-- **Salidas:** Reporte de pruebas de hardware; lista de defectos y ajustes de calibración
-- **Recursos:** Banco de pruebas, multímetro/osciloscopio, dispositivo prototipo
+## Proceso: 6.4.7 Implementación
 
-## Rama Software / Backend
+- **Entradas:** Especificación de diseño, requisitos del incremento
+- **Actividades:** Programar los módulos, escribir las pruebas unitarias y revisar el código en pull requests
+- **Salidas:** Código fuente versionado, pruebas unitarias
+- **Recursos:** React Native, Firebase SDK, GitHub, entorno de desarrollo
 
-### Proceso: Desarrollo de API y backend de ingesta de datos
+## Proceso: 6.4.8 Integración
 
-- **Entradas:** Protocolo de comunicación acordado con el equipo de Hardware (decisión de diseño temprana, no una dependencia de CI); requisitos de interfaz (Paso 2)
-- **Actividades:** Diseño del endpoint de ingesta, implementación del backend, definición del esquema de la base de datos de telemetría
-- **Salidas:** API de ingesta desplegada en entorno de pruebas; esquema de base de datos
-- **Recursos:** Framework backend elegido por el equipo, base de datos de series de tiempo, entorno de pruebas
+- **Entradas:** Módulos implementados, servicios externos configurados
+- **Actividades:** Integrar los módulos nuevos con los existentes y con los servicios externos y ejecutar pruebas de integración
+- **Salidas:** Versión integrada del incremento, reporte de pruebas de integración
+- **Recursos:** GitHub Actions, entorno de pruebas de Firebase, cuentas de prueba de FCM y APNs
 
-### Proceso: Desarrollo del dashboard de monitoreo
+## Proceso: 6.4.9 Verificación
 
-- **Entradas:** API de ingesta (proceso anterior); requisitos funcionales de visualización (Paso 2)
-- **Actividades:** Diseño de las vistas de monitoreo, consumo de la API, despliegue del dashboard
-- **Salidas:** Dashboard funcional en entorno de pruebas
-- **Recursos:** Framework frontend elegido por el equipo, librería de gráficos
+- **Entradas:** Versión integrada, requisitos con sus criterios de aceptación y métricas
+- **Actividades:** Ejecutar las pruebas funcionales con los criterios Dado/Cuando/Entonces, las pruebas de rendimiento y de seguridad y registrar los defectos
+- **Salidas:** Reporte de verificación, defectos registrados como Issues
+- **Recursos:** Jest y herramientas de pruebas de React Native, Firebase Test Lab, dispositivos Android e iOS
 
-## Proceso: Integración y despliegue
+## Proceso: 6.4.10 Transición
 
-- **Entradas:** Firmware probado y reporte de pruebas de hardware (rama Hardware); dashboard funcional en entorno de pruebas (rama Software)
-- **Actividades:** Conexión del dispositivo físico al backend desplegado, validación end-to-end del flujo de datos (sensor → firmware → API → dashboard), ajustes finales de configuración
-- **Salidas:** Sistema IoT integrado y validado end-to-end
-- **Recursos:** Dispositivo prototipo, entorno de backend/dashboard desplegado, plan de pruebas de integración
+- **Entradas:** Versión verificada, notas de la versión
+- **Actividades:** Preparar los binarios, publicarlos en Google Play y App Store, desplegar el portal veterinario y capacitar a los veterinarios de las clínicas piloto
+- **Salidas:** Versión publicada en las tiendas, portal en producción
+- **Recursos:** Cuentas de desarrollador de Google y Apple (INT-09), Firebase Hosting
+
+## Proceso: 6.4.11 Validación
+
+- **Entradas:** Versión publicada, necesidades del negocio y de los interesados
+- **Actividades:** Hacer pruebas de aceptación con dueños y veterinarios, aplicar el cuestionario SUS y recoger retroalimentación para el siguiente incremento
+- **Salidas:** Acta de aceptación del incremento, puntaje SUS, ajustes para el siguiente incremento
+- **Recursos:** Grupo piloto de usuarios, cuestionario SUS, formulario de retroalimentación
 
